@@ -219,12 +219,12 @@ void MyMesh::onGroupDataRecv(mesh::Packet* packet, uint8_t type, const mesh::Gro
     strcpy(response, "unknown command; send bot help");
   }
 
-  uint8_t payload[5 + MAX_TEXT_LEN];
+  uint8_t payload[sizeof(response) + 5];
   uint32_t timestamp = getRTCClock()->getCurrentTimeUnique();
   memcpy(payload, &timestamp, 4);
   payload[4] = 0;
   size_t text_len = strlen(response);
-  if (text_len > MAX_TEXT_LEN) text_len = MAX_TEXT_LEN;
+  if (text_len >= sizeof(response)) text_len = sizeof(response) - 1;
   memcpy(&payload[5], response, text_len);
   mesh::Packet* reply = createGroupDatagram(PAYLOAD_TYPE_GRP_TXT, channel, payload, 5 + text_len);
   if (reply) sendFlood(reply, 300);
